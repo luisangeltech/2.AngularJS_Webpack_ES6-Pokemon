@@ -1,19 +1,37 @@
+const path = require('node:path');
+
+const rootDirectory = __dirname;
+
 module.exports = {
-    entry: './app/app.module.js',
-    output: {
-        path: './bin',
-        filename: 'app.bundle.js',
+  entry: './app/app.module.js',
+  output: {
+    path: path.resolve(rootDirectory, 'bin'),
+    filename: 'app.bundle.js',
+    clean: true
+  },
+  devServer: {
+    host: '127.0.0.1',
+    port: 9000,
+    allowedHosts: ['localhost'],
+    static: {
+      directory: rootDirectory
     },
-    module: {
-        loaders: [
-          {
-            test: /\.js$/,
-            exclude: /node_modules/,
-            loader: 'babel-loader',
-        },
-        { test: /\.html$/, loader: "html" },
-        { test: /\.css$/, loader: "style!css" }
-      ]
+    devMiddleware: {
+      publicPath: '/bin/'
     },
-    devtool: "#inline-source-map"
-}
+    compress: true,
+    hot: true
+  },
+  module: {
+    rules: [
+      {
+        test: /\.html$/i,
+        type: 'asset/source'
+      },
+      {
+        test: /\.css$/i,
+        use: ['style-loader', 'css-loader']
+      }
+    ]
+  }
+};
